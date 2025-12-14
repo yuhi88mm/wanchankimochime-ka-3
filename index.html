@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>わんちゃんの気持ちメーカー 🐾</title>
+  <style>
+    :root{
+      --ink:#1a1a1a;
+      --card: rgba(255,255,255,.94);
+      --radius:20px;
+      --shadow:0 20px 45px rgba(0,0,0,.25);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      color:var(--ink);
+
+      /* 🌱 草原背景（画像なし） */
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,.45), transparent 40%),
+        radial-gradient(circle at 70% 25%, rgba(255,255,255,.35), transparent 45%),
+        linear-gradient(
+          to top,
+          #4caf50 0%,
+          #66bb6a 35%,
+          #81c784 55%,
+          #aed581 70%,
+          #dcedc8 90%,
+          #f1f8e9 100%
+        );
+    }
+    .wrap{ width:min(980px,100%); }
+    .title{
+      text-align:center;
+      font-size:clamp(32px,5vw,48px);
+      font-weight:900;
+      margin:0 0 6px;
+    }
+    .sub{
+      text-align:center;
+      font-size:18px;
+      margin:0 0 18px;
+      font-weight:700;
+      opacity:.92;
+    }
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:20px;
+      border:1px solid rgba(0,0,0,.06);
+    }
+    .row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      justify-content:center;
+      align-items:center;
+      margin-bottom:10px;
+    }
+    input, select{
+      padding:14px 18px;
+      font-size:18px;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,.15);
+      min-width:220px;
+      background: rgba(255,255,255,.98);
+      outline:none;
+    }
+    input[type="file"]{
+      border-radius:12px;
+      min-width:260px;
+    }
+    input:focus, select:focus{
+      border-color: rgba(46,125,50,.65);
+      box-shadow: 0 0 0 4px rgba(46,125,50,.15);
+    }
+    button{
+      padding:14px 26px;
+      font-size:18px;
+      border-radius:999px;
+      border:none;
+      background:#2e7d32;
+      color:#fff;
+      font-weight:900;
+      cursor:pointer;
+      box-shadow: 0 12px 20px rgba(0,0,0,.18);
+      transition: transform .08s ease, filter .08s ease;
+      user-select:none;
+    }
+    button:hover{ filter: brightness(.97); }
+    button:active{ transform: translateY(1px) scale(.99); }
+    .hint{
+      text-align:center;
+      font-size:14px;
+      margin: 6px 0 0;
+      opacity:.82;
+      font-weight:650;
+    }
+    .result{
+      margin-top:18px;
+      display:none;
+      animation:fade .35s ease both;
+    }
+    @keyframes fade{
+      from{ opacity:0; transform:translateY(6px); }
+      to{ opacity:1; transform:none; }
+    }
+    .photo{
+      text-align:center;
+      margin: 2px 0 16px;
+    }
+    .photo img{
+      max-width:280px;
+      width:min(280px, 70vw);
+      border-radius:16px;
+      box-shadow:0 10px 25px rgba(0,0,0,.25);
+      border: 1px solid rgba(0,0,0,.08);
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+    @media (min-width: 860px){
+      .grid{ grid-template-columns: 1fr 1fr; }
+      .span2{ grid-column: 1 / -1; }
+    }
+    .box{
+      background:#fff;
+      border-radius:16px;
+      padding:16px;
+      border: 1px solid rgba(0,0,0,.06);
+    }
+    .box h3{
+      font-size:18px;
+      margin:0 0 8px;
+      opacity:.92;
+    }
+    .big{
+      font-size:clamp(22px,3.2vw,30px);
+      font-weight:900;
+      line-height:1.55;
+      margin:0;
+    }
+    .small{
+      margin-top:10px;
+      font-size:15px;
+      line-height:1.85;
+      opacity:.9;
+      font-weight:650;
+    }
+    .chip{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(46,125,50,.10);
+      border: 1px solid rgba(46,125,50,.18);
+      font-weight:900;
+      font-size:13px;
+      margin-top:10px;
+    }
+    .headerLine{
+      text-align:center;
+      font-weight:900;
+      font-size: clamp(20px, 3.2vw, 28px);
+      margin: 2px 0 8px;
+    }
+    .meta{
+      text-align:center;
+      font-weight:800;
+      opacity:.8;
+      margin: 0 0 14px;
+      font-size: 14px;
+    }
+    .footer{
+      text-align:center;
+      margin-top:14px;
+      font-weight:800;
+      opacity:.85;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <h1 class="title">わんちゃんの気持ちメーカー 🐾</h1>
+    <p class="sub">犬種・名前・年齢・立ち位置＋写真で、今日の“心の声”を表示します</p>
+
+    <div class="card">
+      <div class="row">
+        <input id="breed" type="text" placeholder="犬種（例：柴犬 / トイプー）" />
+        <input id="dogname" type="text" placeholder="名前（例：ムギ / ココ）" />
+        <input id="age" type="number" min="0" max="40" placeholder="年齢（例：6）" />
+
+        <select id="family">
+          <option value="">🐶 ワンちゃんの立ち位置</option>
+          <option>母の下</option>
+          <option>父の下</option>
+          <option>娘の上</option>
+          <option>息子の上</option>
+          <option>家族の中心</option>
+          <option>末っ子</option>
+        </select>
+
+        <select id="you">
+          <option value="">🧍 あなたの立ち位置</option>
+          <option>母</option>
+          <option>父</option>
+          <option>娘</option>
+          <option>息子</option>
+          <option>家族</option>
+        </select>
+
+        <input id="photo" type="file" accept="image/*" />
+        <button onclick="generate()">気持ちを聞く</button>
+      </div>
+
+      <p class="hint">※占い・癒し目的のコンテンツです／写真は端末内で表示するだけで、送信・保存はしません</p>
+
+      <div id="out" class="result"></div>
+    </div>
+
+    <div class="footer">🌱 今日も一緒に、いい一日を</div>
+  </div>
+
+  <script>
+    // ====== 細分化：わんちゃんの要望（絵文字つき） ======
+    const WANT_THINGS = [
+      "🧸 いまのお気に入りより、もっと噛みごたえのあるおもちゃがほしい",
+      "🍖 におい強めのおやつを、ちょっとだけ…",
+      "🛏️ ぼく（わたし）専用のふかふか毛布がほしい",
+      "🪟 窓辺で日向ぼっこできる場所をあけてほしい",
+      "🧺 あなたの匂いがついたクッションが落ち着く",
+      "🪮 ブラシを新しくして、やさしくとかしてほしい",
+      "🚗 車に乗るとき用の安心できる場所がほしい",
+      "🧊 今日はひんやりマット（または暖かいマット）を用意してほしい",
+      "🦴 カミカミできる“長持ち”おやつがほしい",
+      "🧴 肉球ケア（クリーム）をぬってほしい"
+    ];
+
+    const WANT_ACTIONS = [
+      "🐾 今日は寄り道しても怒らないでほしい",
+      "🗣️ 名前をゆっくり、何回か呼んでほしい",
+      "🫶 ぎゅーじゃなくて、そっと手を置いてほしい",
+      "🎾 投げて取る遊びを、成功するまで付き合ってほしい",
+      "🙈 かくれんぼして、見つけたらいっぱい褒めてほしい",
+      "📸 かわいいって言いながら写真を撮ってほしい",
+      "💤 何もしないで、同じ部屋でゴロンしてほしい",
+      "🪮 ブラッシングを“やさしく・短時間”でお願い",
+      "🧠 おやつ探しゲーム（知育）を一回だけやりたい",
+      "🚶‍♂️ お散歩は“急がずゆっくり”がいい"
+    ];
+
+    const WANT_FEELINGS = [
+      "🥺 ちょっと不安。今日はそばにいてほしい",
+      "😊 あなたが帰ってきただけで、もう嬉しい",
+      "😌 声を聞くだけで落ち着く。話しかけてほしい",
+      "😢 さみしい時は、名前を呼んでほしい",
+      "😍 今日はとくに、あなたのことが大好き",
+      "🤍 なにもいらないけど、見ていてほしい",
+      "🐶 自分が大切にされてるって、確認したい",
+      "😴 今日はちょっと眠たい。静かに一緒にいてほしい",
+      "🤗 ほめられると伸びるタイプ。いっぱい褒めてほしい",
+      "😅 ちょっと拗ねてる。優しく迎えにきてほしい"
+    ];
+
+    const WANT_LIFE = [
+      "🏠 帰る場所がここでよかったって、毎日思ってる",
+      "🔕 大きな音のとき、そっと守ってほしい",
+      "🧼 足を拭くとき、急がないでやさしくしてほしい",
+      "🕯️ 夜は同じ空間にいてほしい",
+      "🌧️ 雨の日は、無理に外に行かなくていいよ",
+      "🧭 いつもの場所が、いちばん安心する",
+      "🫧 ゆっくりした時間が、いちばんのごほうび",
+      "🧊 暑い日は涼しく、寒い日は暖かくしてほしい",
+      "🧹 いつもの寝床を“ふわっと整えて”ほしい",
+      "🚪 お出かけ前に『すぐ帰るよ』って言ってほしい"
+    ];
+
+    const WANT_FUTURE = [
+      "🌱 これからも一緒に年を重ねていきたい",
+      "🐾 歩くのが遅くなっても、そばにいてほしい",
+      "🌙 昼寝も散歩も、できるだけ一緒がいい",
+      "🤝 家族として、ずっとここにいたい",
+      "🕰️ 忙しい日でも、少しの時間を分けてほしい",
+      "🏡 どんな日も、帰る場所はここがいい",
+      "💖 最後まで、あなたのそばがいい",
+      "📷 思い出をたくさん残して、一緒に増やしたい",
+      "🧡 変わっていく日々も、いっしょなら大丈夫",
+      "🌼 これからも『大好き』って言ってほしい"
+    ];
+
+    // 年齢別の“ちょい味付け”（文章はそのままでもOK。おまけの一言が変わる）
+    const AGE_SPICE = {
+      puppy: [
+        "🐣 まだまだ学び中。できたらすぐ褒めて！",
+        "🍼 ちょっとドキドキ。安心できる場所がうれしい。"
+      ],
+      adult: [
+        "💪 いまがいちばん元気。遊びも散歩もバランスが最高。",
+        "😄 ルーティンが大好き。いつもの流れが安心。"
+      ],
+      senior: [
+        "🌙 無理はしないで、ゆっくりがいちばん。",
+        "🫶 そばにいるだけで安心。やさしい声がごほうび。"
+      ]
+    };
+
+    // 立ち位置（ワンちゃん）×（あなた）の関係性で、ひとこと変化
+    const ROLE_TONE = {
+      "母の下": {
+        toYou: {
+          "母": "👩‍🍼 ママの声がいちばん落ち着く。今日も安心させてね。",
+          "父": "🧔 パパも好き！でも今日はママ成分多めでお願い。",
+          "娘": "👧 お姉ちゃん（妹ちゃん）にも甘えたい。",
+          "息子": "👦 兄弟みたいに遊びたい。",
+          "家族": "👨‍👩‍👧‍👦 みんな集合が最高。"
+        }
+      },
+      "父の下": {
+        toYou: {
+          "父": "🧔 パパと一緒だと強くなれる気がする。",
+          "母": "👩 ママにも見ててほしい。",
+          "娘": "👧 お姉ちゃんの笑い声、好き。",
+          "息子": "👦 いっしょに冒険しよう。",
+          "家族": "👨‍👩‍👧‍👦 チームで過ごしたい。"
+        }
+      },
+      "娘の上": {
+        toYou: {
+          "娘": "🧡 お姉ちゃん（妹ちゃん）を見守りたい日。",
+          "母": "👩 ちゃんと面倒みてるよ、褒めてほしい。",
+          "父": "🧔 パパに『えらい』って言われたい。",
+          "息子": "👦 弟（兄）と仲良くしたい。",
+          "家族": "👨‍👩‍👧‍👦 みんなの真ん中にいたい。"
+        }
+      },
+      "息子の上": {
+        toYou: {
+          "息子": "🧡 弟（兄）を守りたい日。",
+          "母": "👩 ママに認められると嬉しい。",
+          "父": "🧔 パパ、見てて！",
+          "娘": "👧 いっしょに遊ぶと楽しい。",
+          "家族": "👨‍👩‍👧‍👦 みんなが仲良しだと安心。"
+        }
+      },
+      "家族の中心": {
+        toYou: {
+          "家族": "🏠 みんなが同じ部屋にいるだけで幸せ。",
+          "母": "👩 まずママに報告したい。",
+          "父": "🧔 パパの帰宅がイベント。",
+          "娘": "👧 いっしょに遊ぼうね。",
+          "息子": "👦 いっしょに走ろう。"
+        }
+      },
+      "末っ子": {
+        toYou: {
+          "家族": "🥳 末っ子はかわいい係。今日もお願いします。",
+          "母": "👩 ママ、甘やかしてOKの日。",
+          "父": "🧔 パパ、抱っこ券を使いたい。",
+          "娘": "👧 ねぇねぇ、遊んで！",
+          "息子": "👦 かまって！いま！"
+        }
+      }
+    };
+
+    // ====== 生成 ======
+    function generate(){
+      const breed = v("breed");
+      const name  = v("dogname");
+      const ageV  = v("age");
+      const family= s("family");
+      const you   = s("you");
+
+      if(!breed || !name || !ageV || !family || !you){
+        alert("犬種・名前・年齢・立ち位置（2つ）をすべて入力してください！");
+        return;
+      }
+
+      const age = Math.max(0, Number(ageV));
+      const band = ageBand(age);
+
+      // 入力＋日付で “同じ日なら同じ結果”
+      const seed = hash(`${breed}::${name}::${age}::${family}::${you}::${todayKey()}`);
+
+      const wantThing   = pickBySeed(WANT_THINGS,   seed + 1);
+      const wantAction  = pickBySeed(WANT_ACTIONS,  seed + 11);
+      const wantFeeling = pickBySeed(WANT_FEELINGS, seed + 21);
+      const wantLife    = pickBySeed(WANT_LIFE,     seed + 31);
+      const wantFuture  = pickBySeed(WANT_FUTURE,   seed + 41);
+
+      const spice = pickBySeed(AGE_SPICE[band.key], seed + 77);
+      const roleLine = (ROLE_TONE[family] && ROLE_TONE[family].toYou && ROLE_TONE[family].toYou[you]) ?
+        ROLE_TONE[family].toYou[you] : "🐾 今日はやさしくしてほしい日。";
+
+      const out = document.getElementById("out");
+      out.style.display = "block";
+
+      out.innerHTML = `
+        <div class="headerLine">🐕 ${esc(name)}（${esc(breed)}・${age}歳）の今日の要望</div>
+        <div class="meta">同じ日・同じ入力なら同じ結果です（${todayKey()}）</div>
+
+        <div class="photo" id="photoArea"></div>
+
+        <div class="grid">
+          <div class="box">
+            <h3>🧸 いま欲しがっているもの</h3>
+            <p class="big">${wantThing}</p>
+          </div>
+
+          <div class="box">
+            <h3>🐾 今すぐやってほしいこと</h3>
+            <p class="big">${wantAction}</p>
+          </div>
+
+          <div class="box">
+            <h3>💖 心の中のきもち</h3>
+            <p class="big">${wantFeeling}</p>
+          </div>
+
+          <div class="box">
+            <h3>🏡 暮らしの中でのお願い</h3>
+            <p class="big">${wantLife}</p>
+          </div>
+
+          <div class="box span2">
+            <h3>🌱 これからも一緒に（長期の想い）</h3>
+            <p class="big">${wantFuture}</p>
+            <div class="chip">🧁 年齢メモ：${band.label}｜${spice}</div>
+            <div class="chip">👪 関係性：${esc(you)} × ${esc(family)}｜${esc(roleLine)}</div>
+          </div>
+        </div>
+      `;
+
+      // 写真表示（ローカル表示のみ）
+      const file = document.getElementById("photo").files[0];
+      const area = document.getElementById("photoArea");
+      if(file){
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        area.appendChild(img);
+      } else {
+        area.innerHTML = `<div class="chip">📸 写真を選ぶと、ここに表示されます（未選択でもOK）</div>`;
+      }
+    }
+
+    function ageBand(age){
+      if(age <= 2) return { key:"puppy", label:"子犬" };
+      if(age <= 8) return { key:"adult", label:"成犬" };
+      return { key:"senior", label:"シニア" };
+    }
+
+    function pickBySeed(arr, seed){
+      // LCG-ish
+      let x = (seed + 0x6D2B79F5) >>> 0;
+      x = Math.imul(x ^ (x >>> 15), 1 | x);
+      x ^= x + Math.imul(x ^ (x >>> 7), 61 | x);
+      x = (x ^ (x >>> 14)) >>> 0;
+      return arr[x % arr.length];
+    }
+
+    function hash(str){
+      // FNV-1a
+      let h = 2166136261;
+      for(let i=0;i<str.length;i++){
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function todayKey(){
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth()+1).padStart(2,"0");
+      const d = String(now.getDate()).padStart(2,"0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function v(id){ return document.getElementById(id).value.trim(); }
+    function s(id){ return document.getElementById(id).value; }
+
+    function esc(s){
+      return String(s)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+  </script>
+</body>
+</html>
